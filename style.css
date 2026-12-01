@@ -70,6 +70,12 @@ h1 { font-size: 1.25rem; margin: 0; }
 .modo.attivo { background: var(--primario); border-color: var(--primario); }
 .modo.attivo .etichetta, .modo.attivo .conta { color: var(--primario-testo); }
 
+.info-skipass {
+  margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+  background: var(--sfondo); border: 1px dashed var(--bordo); font-size: .85rem; color: var(--tenue);
+}
+.info-skipass strong { color: var(--testo); font-size: 1rem; }
+
 .filtri { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
 .filtri input[type=search] {
   flex: 1; min-width: 0; padding: 10px 12px; font: inherit; color: inherit;

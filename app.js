@@ -93,6 +93,9 @@ let modo = "andata";
 
 const nomeBus = (pk) => `Bus ${pk.b}`;
 const haSkipass = (p) => p[5] === 1;
+const presente = (p) => !!corrente.stato[chiavePersona(p)]?.a;
+// Lo skipass si consegna solo a chi l'ha pagato ED è salito sul bus.
+const motivoSenzaSkipass = (p) => (!haSkipass(p) ? "Solo bus" : !presente(p) ? "Assente" : "");
 const normalizza = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function apriBus(k) {
@@ -150,11 +153,25 @@ function disegnaTestata() {
 
 function aggiornaConteggi() {
   const { pk, stato } = corrente;
-  const andata = pk.p.filter((p) => stato[chiavePersona(p)]?.a).length;
-  const dovuti = pk.p.filter(haSkipass);
-  const skipass = dovuti.filter((p) => stato[chiavePersona(p)]?.s).length;
-  $("#conta-andata").textContent = `${andata} / ${pk.p.length}`;
-  $("#conta-skipass").textContent = `${skipass} / ${dovuti.length}`;
+  const presenti = pk.p.filter(presente);
+  const dovuti = presenti.filter(haSkipass);
+  const consegnati = dovuti.filter((p) => stato[chiavePersona(p)]?.s).length;
+  $("#conta-andata").textContent = `${presenti.length} / ${pk.p.length}`;
+  $("#conta-skipass").textContent = `${consegnati} / ${dovuti.length}`;
+
+  // Quanti skipass deve ritirare il bus: presenti con formula che include lo skipass.
+  const info = $("#info-skipass");
+  const previsti = pk.p.filter(haSkipass).length;
+  const soloBus = presenti.length - dovuti.length;
+  const assenti = pk.p.length - presenti.length;
+  if (!presenti.length) {
+    info.innerHTML = `Skipass previsti: <strong>${previsti}</strong> · segna i presenti per il numero definitivo`;
+  } else {
+    const dettagli = [`${presenti.length} presenti`];
+    if (soloBus) dettagli.push(`${soloBus} solo bus`);
+    if (assenti) dettagli.push(`${assenti} assenti`);
+    info.innerHTML = `🎿 Skipass da ritirare: <strong>${dovuti.length}</strong> · ${dettagli.join(" · ")}`;
+  }
 }
 
 function disegnaLista() {
@@ -171,7 +188,7 @@ function disegnaLista() {
   righe = righe.filter(({ p }) => {
     if (cerca && !normalizza(`${p[0]} ${p[1]} ${p[1]} ${p[0]}`).includes(cerca)) return false;
     if (soloMancanti) {
-      if (modo === "skipass" && !haSkipass(p)) return false;
+      if (modo === "skipass" && motivoSenzaSkipass(p)) return false;
       if (stato[chiavePersona(p)]?.[campo]) return false;
     }
     return true;
@@ -201,8 +218,9 @@ function disegnaLista() {
 function rigaPersona(p, n, campo) {
   const { pk, stato } = corrente;
   const k = chiavePersona(p);
-  const nonDovuto = campo === "s" && !haSkipass(p);
-  const fatto = !!stato[k]?.[campo];
+  const motivo = campo === "s" ? motivoSenzaSkipass(p) : "";
+  const nonDovuto = !!motivo;
+  const fatto = !nonDovuto && !!stato[k]?.[campo];
 
   const li = document.createElement("li");
   li.className = "persona" + (fatto ? " fatto" : "") + (nonDovuto ? " nondovuto" : "");
@@ -245,7 +263,7 @@ function rigaPersona(p, n, campo) {
   btn.className = "spunta";
   if (nonDovuto) {
     btn.disabled = true;
-    btn.textContent = "Solo bus";
+    btn.textContent = motivo;
   } else {
     btn.textContent = fatto ? "✓" : "";
     btn.setAttribute("aria-label", `${campo === "a" ? "Presente" : "Skipass"} ${p[0]} ${p[1]}`);
@@ -284,7 +302,7 @@ function creaResoconto() {
     ["N", "Nome", "Cognome", "Fermata", "Presente andata", "Skipass consegnato"],
     ...pk.p.map((p, i) => {
       const st = stato[chiavePersona(p)] || {};
-      return [i + 1, p[0], p[1], p[3], st.a ? "SI" : "", haSkipass(p) ? (st.s ? "SI" : "") : "-"];
+      return [i + 1, p[0], p[1], p[3], st.a ? "SI" : "", haSkipass(p) ? (st.a && st.s ? "SI" : "") : "-"];
     }),
   ];
   const testo = "﻿" + righe.map((r) => r.map(csvCampo).join(";")).join("\r\n") + "\r\n";
