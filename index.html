@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1f4e79">
+  <title>Presenze Bus</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Nessun bus caricato -->
+  <main id="vuoto" class="schermata" hidden>
+    <div class="vuoto">
+      <img src="icon.svg" alt="" width="72" height="72">
+      <h1>Presenze Bus</h1>
+      <p>Apri il link del tuo bus ricevuto dall'organizzatore.</p>
+      <p class="piccolo">I dati restano solo su questo telefono e non vengono inviati a nessun server.</p>
+      <div id="elenco-bus"></div>
+    </div>
+  </main>
+
+  <!-- Bus caricato -->
+  <main id="bus" class="schermata" hidden>
+    <header class="testata">
+      <div class="riga-titolo">
+        <div>
+          <h1 id="titolo"></h1>
+          <div id="sottotitolo" class="piccolo"></div>
+        </div>
+        <button id="btn-menu" class="icona" aria-label="Menu">⋮</button>
+      </div>
+      <div id="contatti" class="contatti"></div>
+
+      <div class="modi" role="tablist">
+        <button role="tab" data-modo="andata" class="modo attivo">
+          <span class="etichetta">Presenti andata</span>
+          <span class="conta" id="conta-andata"></span>
+        </button>
+        <button role="tab" data-modo="skipass" class="modo">
+          <span class="etichetta">Skipass consegnati</span>
+          <span class="conta" id="conta-skipass"></span>
+        </button>
+      </div>
+
+      <div class="filtri">
+        <input id="cerca" type="search" placeholder="Cerca nome…" autocomplete="off">
+        <label class="interruttore"><input id="solo-mancanti" type="checkbox"> Solo mancanti</label>
+      </div>
+    </header>
+
+    <ul id="lista" class="lista"></ul>
+
+    <footer class="piede">
+      <button id="btn-invia" class="principale">Invia resoconto</button>
+    </footer>
+  </main>
+
+  <dialog id="menu">
+    <form method="dialog" class="menu">
+      <button value="bus">Cambia bus</button>
+      <button value="azzera" class="pericolo">Azzera le spunte di questo bus</button>
+      <button value="elimina" class="pericolo">Elimina questo bus dal telefono</button>
+      <button value="chiudi">Chiudi</button>
+    </form>
+  </dialog>
+
+  <div id="avviso" class="avviso" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
