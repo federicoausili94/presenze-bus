@@ -5,8 +5,10 @@
  * di questo telefono. Il resoconto esce solo quando il capobus preme "Invia resoconto".
  *
  * Formato del pacchetto (JSON compresso deflate-raw + base64url), generato da gestione_bus/app_telefono.py:
- *   { v:1, g:"gita", b:numero, au:"autista", ta:"tel", cb:"capobus", tc:"tel", f:[fermate],
- *     p:[[nome, cognome, telefono, fermata, formula, skipass(0/1)], ...] }
+ *   v2: { v:2, g:"gita", b:numero, au:"autista", ta:"tel", cb:"capobus", tc:"tel", f:[fermate bus],
+ *         fp:[fermate persone], p:[[nome, cognome, telefono, indice in fp (-1 = nessuna), skipass(0/1)], ...] }
+ *   v1 (vecchio): p:[[nome, cognome, telefono, fermata, formula, skipass], ...]
+ * Internamente si usa sempre la forma v1: [nome, cognome, telefono, fermata, nota, skipass].
  */
 "use strict";
 
@@ -57,7 +59,15 @@ async function decodifica(testo) {
   const flusso = new Blob([byte]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
   const json = await new Response(flusso).text();
   const pk = JSON.parse(json);
-  if (pk.v !== 1 || !Array.isArray(pk.p)) throw new Error("formato non riconosciuto");
+  if (!Array.isArray(pk.p)) throw new Error("formato non riconosciuto");
+  if (pk.v === 2) {
+    const fp = pk.fp || [];
+    pk.p = pk.p.map(([nome, cognome, tel, fi, sk]) =>
+      [nome, cognome, tel, fi >= 0 ? fp[fi] || "" : "", sk ? "" : "Solo bus", sk ? 1 : 0]);
+    delete pk.fp;
+    pk.v = 1;
+  }
+  if (pk.v !== 1) throw new Error("versione non supportata: aggiorna l'app");
   return pk;
 }
 
