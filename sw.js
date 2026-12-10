@@ -1,6 +1,6 @@
 /* Service worker: rende l'app disponibile offline. Non vede né salva i dati del bus
  * (stanno nel frammento # del link e nel localStorage, mai in rete). */
-const VERSIONE = "presenze-v3";
+const VERSIONE = "presenze-v4";
 const FILE = ["./", "index.html", "app.js", "style.css", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", (e) => {
