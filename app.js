@@ -6,7 +6,7 @@
  *
  * Formato del pacchetto (JSON compresso deflate-raw + base64url), generato da gestione_bus/app_telefono.py:
  *   v2: { v:2, g:"gita", b:numero, au:"autista", ta:"tel", cb:"capobus", tc:"tel", f:[fermate bus],
- *         ps: posti per i passeggeri (facoltativo, dal 12/2026),
+ *         ps: posti per i passeggeri (facoltativo, dal 12/2026), tg: targa del bus (facoltativo, dal 12/2026),
  *         fp:[fermate persone], p:[[nome, cognome, telefono, indice in fp (-1 = nessuna), skipass(0/1)], ...] }
  *   v1 (vecchio): p:[[nome, cognome, telefono, fermata, formula, skipass], ...]
  * Internamente si usa sempre la forma v1: [nome, cognome, telefono, fermata, nota, skipass].
@@ -187,6 +187,7 @@ function disegnaTestata() {
   $("#contatti").replaceChildren(...[
     contatto("Capobus", pk.cb, pk.tc),
     contatto("Autista", pk.au, pk.ta),
+    contatto("Targa", pk.tg),
   ].filter(Boolean));
   aggiornaConteggi();
 }
